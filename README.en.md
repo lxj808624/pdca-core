@@ -80,6 +80,16 @@ The Now page shows a row of toggleable widgets. Click **Manage widgets** to add 
 
 Defaults live in the `plugins` array of `profile/default.json`; you can also set them with `POST /api/settings {"plugins":["today-progress","focus-timer"]}`. `GET /api/insights` exposes the 7-day completion and streak data to agents.
 
+## Big-screen board
+
+Click **Board** in the top bar (or open `/#board`) for a read-only display: dark, large type, auto-refreshing — built for a TV, a meeting-room screen or a wall-mounted iPad. The left side shows what to do now and what is still open today; the right side shows today's progress ring, streak, completion by category and the last 7 days. Press `Esc` or **Exit board** to go back; **Fullscreen** enters browser fullscreen.
+
+![Board mode](docs/screenshots/board.png)
+
+On a portrait iPad it switches to one column:
+
+![Board mode on iPad](docs/screenshots/board-ipad.png)
+
 ## The three pages
 
 | Page | URL | Content |
@@ -87,6 +97,7 @@ Defaults live in the `plugins` array of `profile/default.json`; you can also set
 | Now | `/` | One hero saying “start here / do this now”, then today’s remaining goals; time blocks are collapsible at the bottom |
 | Goals | `/#plan` | Goals grouped by horizon, filters and search, “+ New goal”, detail drawer (edit / status / delete) |
 | Review | `/#check` | Today/week completion, deviations, completion by category (with categories), review timeline |
+| Board | `/#board` | Read-only display: what to do now, still open today, today's progress, completion by category, last 7 days; refreshes every 15s |
 
 Two write paths, one database, one set of rules in `server/validate.js`:
 

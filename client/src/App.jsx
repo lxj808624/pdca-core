@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { t, label, weekdayName, monthName, getLang, setLang, useLang } from './i18n.js';
 import { fetchProfile, fetchNow, fetchGoals, fetchCheck, fetchGoal, createGoal, updateGoal, deleteGoal, logout, saveSettings, saveModules, fetchInsights, importDemo } from './api.js';
 import { WidgetsGrid, WidgetsModal } from './widgets.jsx';
+import BoardPage from './board.jsx';
 
 // ============================================================
 // PDCA Core · 前端
@@ -69,7 +70,7 @@ const PAGES = [
   { key: 'check', label: '复盘' }
 ];
 
-function TopBar({ page, onPage, brand, clock }) {
+function TopBar({ page, onPage, brand, clock, onBoard }) {
   return (
     <header className="topbar">
       <span className="brand">{brand?.appName ?? 'PDCA Core'}</span>
@@ -85,6 +86,7 @@ function TopBar({ page, onPage, brand, clock }) {
         ))}
       </nav>
       <span className="clock">{clock}</span>
+      <button className="topbar-out" onClick={onBoard}>{t('大屏')}</button>
       <button className="topbar-out" onClick={() => setLang(getLang() === 'en' ? 'zh' : 'en')}>{getLang() === 'en' ? '中文' : 'EN'}</button>
       <button className="topbar-out" onClick={async () => {
         try { await logout(); } catch { /* 会话已失效也照样跳转 */ }
@@ -986,7 +988,7 @@ export default function App() {
   // 初始页读 hash（#plan / #check），切页时写回——便于分享定位与截图验收
   const [page, setPageState] = useState(() => {
     const h = window.location.hash.replace('#', '');
-    return PAGES.some((p) => p.key === h) ? h : 'now';
+    return h === 'board' || PAGES.some((p) => p.key === h) ? h : 'now';
   });
   const setPage = (p) => {
     setPageState(p);
@@ -1030,10 +1032,13 @@ export default function App() {
   if (!ctx) return <div className="wrap"><div className="card loading-card">{t('加载中…')}</div></div>;
 
   const open = (item) => setDetailId(item?.id ?? null);
+  const exitBoard = () => setPage('now');
+
+  if (page === 'board') return <BoardPage profile={ctx} onExit={exitBoard} />;
 
   return (
     <div className="wrap">
-      <TopBar page={page} onPage={setPage} brand={ctx.brand} clock={clock}  />
+      <TopBar page={page} onPage={setPage} brand={ctx.brand} clock={clock} onBoard={() => setPage('board')} />
       {page === 'now' ? <NowPage profile={ctx} onOpen={open} onCreate={startCreate} /> : null}
       {page === 'plan' ? <PlanPage profile={ctx} onOpen={open} newSignal={newSignal} /> : null}
       {page === 'check' ? <CheckPage profile={ctx} /> : null}
