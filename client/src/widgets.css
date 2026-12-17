@@ -154,6 +154,13 @@
   background: var(--surface, #fff); color: inherit; outline: none;
 }
 .custom-row input:focus { border-color: var(--accent, #2f6fed); }
+.onboard-first .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; font-size: 13px; }
+.onboard-first .field > span { color: var(--text-muted); }
+.onboard-first input, .onboard-first select {
+  width: 100%; border: 1px solid var(--border, rgba(60, 72, 88, .18)); border-radius: 8px;
+  padding: 9px 11px; font-size: 14px; font-family: inherit; background: #fff; color: inherit; outline: none;
+}
+.onboard-first input:focus, .onboard-first select:focus { border-color: var(--brand, var(--accent, #2f6fed)); }
 .onboard-first .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .onboard-more { margin-top: 6px; font-size: 12.5px; }
 

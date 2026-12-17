@@ -73,6 +73,11 @@ PDCA 是 **Plan（计划）→ Do（执行）→ Check（检查）→ Act（处�
 
 ![新建目标](docs/screenshots/form-new.png)
 ![复盘](docs/screenshots/check.png)
+
+第一次打开（空库）只有两步：先选要不要分类，再直接写第一条目标——不用弹窗，也不用先读文档。
+
+![首次引导](docs/screenshots/now-empty.png)
+![建第一个目标](docs/screenshots/onboard-goal.png)
 </details>
 
 ## 三页做什么

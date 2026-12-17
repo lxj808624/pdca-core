@@ -58,6 +58,11 @@ Use “+ New goal” for the form (or `?new=1#plan`). Validation failures are sh
 
 ![New goal](docs/screenshots/form-new.png)
 ![Review](docs/screenshots/check.png)
+
+On first open (empty database) it is just two steps: choose whether to group goals, then write your first goal right there — no modal, no docs to read first.
+
+![First-run onboarding](docs/screenshots/now-empty.png)
+![Create the first goal](docs/screenshots/onboard-goal.png)
 </details>
 
 ## Widgets (plugins)
