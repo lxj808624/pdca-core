@@ -1,6 +1,6 @@
 {
   "name": "pdca-core",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "PDCA 核心版：目标链 + 当下引擎 + 可配置世界观 + Agent 上岗手册",
@@ -8,6 +8,7 @@
     "dev:server": "node --watch server/start.js",
     "dev:client": "npm run dev --prefix client",
     "build": "npm run build --prefix client",
+    "setup": "node scripts/setup.mjs",
     "start": "node server/start.js",
     "seed": "node server/seed.js",
     "export": "node server/export.js",

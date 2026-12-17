@@ -179,7 +179,39 @@ const EN = {
 
   // 详情 / 删除
   '删除这条目标？会标记为「已放弃」并保留历史记录（有下级目标时会被拒绝）。':
-    'Delete this goal? It will be marked Dropped and kept in history. Goals with sub-goals cannot be deleted.'
+    'Delete this goal? It will be marked Dropped and kept in history. Goals with sub-goals cannot be deleted.',
+
+  // 首次引导 / 小组件
+  '写一句你要做成的事，选个时间范围，直接创建。': 'Write one thing you want to get done, pick a time horizon, and create it.',
+  '例如：把报价单发给客户并确认': 'e.g. Send the quote to the client and confirm',
+  '先导入示例看看': 'Try sample data first',
+  '更多选项…': 'More options…',
+  '今日已完成': 'done today',
+  '保存失败': 'Save failed',
+  '切换完成状态': 'Toggle done',
+  '本周还没有目标': 'No goals this week yet',
+  '加一条今天要做的事…': 'Add something to do today…',
+  '添加': 'Add',
+  '天连续达标': 'day streak',
+  '最近 7 天完成度': 'Completion over the last 7 days',
+  '暂停': 'Pause',
+  '开始专注': 'Start focus',
+  '重置': 'Reset',
+  '今天完成 {n} 个番茄': '{n} focus sessions today',
+  '还剩 {n} 分钟': '{n} min left',
+  '当前没有时段': 'No active block',
+  '下一段：{time} {name}': 'Next: {time} {name}',
+  '小组件': 'Widgets',
+  '管理小组件': 'Manage widgets',
+  '今日进度': 'Today progress',
+  '本周目标': 'This week',
+  '快速添加': 'Quick add',
+  '连续达标': 'Streak',
+  '专注计时': 'Focus timer',
+  '时段剩余': 'Block countdown',
+  '挑几个放在「当下」页的小组件，开关立即生效。': 'Pick a few widgets to show on the Now page. Changes apply instantly.',
+  '开': 'On',
+  '关': 'Off'
 };
 
 const LABELS = {

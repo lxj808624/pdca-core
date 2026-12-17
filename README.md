@@ -14,10 +14,11 @@
 需要 **Node.js ≥ 22.13**（数据库用内置 `node:sqlite`）。`npm test` 走 bash 脚本，Windows 上用 WSL 或 Git Bash。
 
 ```bash
-npm install && npm install --prefix client
-npm run build
+npm run setup        # 检查 Node、装前后端依赖、构建前端，一条命令
 npm start            # http://localhost:3000
 ```
+
+（`setup` 等价于 `npm install && npm install --prefix client && npm run build`。）
 
 空库自动建表。第一次打开会走两步：先选「就一张清单」还是「分几个类别」，再建第一个目标。
 
@@ -47,6 +48,21 @@ PDCA 是 **Plan（计划）→ Do（执行）→ Check（检查）→ Act（处�
 
 适合：想让 Agent 长期管目标、又不想把目标交给 SaaS 的人。
 不适合：需要多人协作、账号体系、手机推送的人——这些都没做。也不提供 Docker。
+
+## 小组件（插件）
+
+「当下」页顶部有一排可开关的小组件，点 **管理小组件** 随时增删，开关立即生效、记在你的库里：
+
+| 小组件 | 做什么 | 默认 |
+|---|---|---|
+| 今日进度 | 今天完成 / 总数与进度环 | 开 |
+| 本周目标 | 本周目标列表，可直接勾选完成 | 开 |
+| 快速添加 | 输入一句就建一条今日目标 | 开 |
+| 连续达标 | 连续达标天数 + 最近 7 天完成度柱状 | 开 |
+| 专注计时 | 25 分钟番茄钟，记今天完成几个 | 关 |
+| 时段剩余 | 当前时段还剩多少分钟、下一段是什么 | 关 |
+
+默认开关写在 `profile/default.json` 的 `plugins` 数组；也可以用接口改：`POST /api/settings {"plugins":["today-progress","focus-timer"]}`。`GET /api/insights` 提供最近 7 天完成度与连续达标，Agent 也能读。
 
 <details>
 <summary>目标链 / 新建目标 / 复盘 长什么样</summary>
@@ -160,7 +176,7 @@ bash deploy/restore.sh backups/pdca-20261117-031000.db   # 覆盖前会自动另
 ## 自检与排障
 
 ```bash
-npm test        # scripts/smoke.sh：临时库起服务，23 项断言（鉴权/模块/校验/当下/复盘/备份）
+npm test        # scripts/smoke.sh：临时库起服务，28 项断言（鉴权/模块/校验/当下/复盘/插件/备份）
 ```
 
 | 现象 | 原因 / 处理 |
@@ -181,7 +197,7 @@ client/      React 前端（三页 + 详情抽屉 + 录入表单）
 profile/     世界观配置（default.json 是示例；local*.json 自用、不入库）
 agent/       Agent 上岗手册（AGENTS.md 指向 skills/pdca/）
 deploy/      systemd / Nginx / 部署 / 备份 / 恢复脚本
-scripts/     冒烟测试（smoke.sh + smoke.mjs）
+scripts/     一键安装（setup.mjs）+ 冒烟测试（smoke.sh + smoke.mjs）
 docs/        SCOPE（裁剪与里程碑）、TODO、截图
 ```
 

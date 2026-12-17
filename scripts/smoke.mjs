@@ -67,6 +67,15 @@ log((await req('POST', '/api/settings', { timeBlocks: 'yes' })).status === 400, 
 const demo1 = await req('POST', '/api/demo', undefined);
 log(demo1.status === 201, '演示数据首次导入 201', `${demo1.json?.inserted ?? 0} 条`);
 log((await req('POST', '/api/demo', undefined)).status === 409, '重复导入 409');
+const insights = await req('GET', '/api/insights');
+log(insights.status === 200 && Array.isArray(insights.json?.days) && insights.json.days.length === 7, '小组件：最近 7 天洞察可用');
+const profPlugins = (await req('GET', '/api/profile')).json;
+log(Array.isArray(profPlugins.plugins) && Array.isArray(profPlugins.pluginCatalog), '插件目录与默认开关可见');
+const offPlugins = await req('POST', '/api/settings', { plugins: ['quick-add'] });
+log(offPlugins.status === 200 && (await req('GET', '/api/profile')).json.plugins.includes('quick-add'), '插件开关可保存');
+log((await req('POST', '/api/settings', { plugins: ['quick-add', 'nope'] })).status === 200, '未知插件 id 被忽略');
+log((await req('POST', '/api/settings', { plugins: 'all' })).status === 400, '插件参数错误 400');
+
 
 const check = await req('GET', '/api/check');
 log(check.status === 200 && Array.isArray(check.json.deviations), '复盘聚合可用');

@@ -14,10 +14,11 @@
 Requires **Node.js ≥ 22.13** (the database uses built-in `node:sqlite`). `npm test` is a bash script; on Windows use WSL or Git Bash.
 
 ```bash
-npm install && npm install --prefix client
-npm run build
+npm run setup        # check Node, install server + client deps, build the frontend
 npm start            # http://localhost:3000
 ```
+
+(`setup` is shorthand for `npm install && npm install --prefix client && npm run build`.)
 
 An empty database is created automatically. The first visit has two steps: choose one list or a few categories, then create the first goal.
 
@@ -58,6 +59,21 @@ Use “+ New goal” for the form (or `?new=1#plan`). Validation failures are sh
 ![New goal](docs/screenshots/form-new.png)
 ![Review](docs/screenshots/check.png)
 </details>
+
+## Widgets (plugins)
+
+The Now page shows a row of toggleable widgets. Click **Manage widgets** to add or remove them; changes apply immediately and are stored in your database:
+
+| Widget | What it does | Default |
+|---|---|---|
+| Today progress | Done / total and a progress ring | on |
+| This week | This week's goals, tick them off inline | on |
+| Quick add | Type one line to create a goal for today | on |
+| Streak | Streak days + last 7 days completion bars | on |
+| Focus timer | 25-minute pomodoro, counts sessions today | off |
+| Block countdown | Minutes left in the current block and what is next | off |
+
+Defaults live in the `plugins` array of `profile/default.json`; you can also set them with `POST /api/settings {"plugins":["today-progress","focus-timer"]}`. `GET /api/insights` exposes the 7-day completion and streak data to agents.
 
 ## The three pages
 

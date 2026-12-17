@@ -1,0 +1,169 @@
+/* 小组件（插件）样式。与 styles.css / core.css 的卡片、圆角、柔和底色保持一致。 */
+
+.wg-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 18px 2px 8px;
+}
+.wg-bar-title {
+  font-size: 12.5px; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 600;
+}
+
+.wg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0 0 6px;
+}
+
+.wg-card {
+  padding: 14px 16px 15px;
+  display: flex; flex-direction: column; gap: 10px;
+  min-height: 104px;
+  border-radius: var(--radius-md, 14px);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.wg-card:hover { box-shadow: 0 6px 20px rgba(20, 24, 40, .06); }
+
+.wg-title {
+  margin: 0; font-size: 12.5px; font-weight: 600; letter-spacing: .4px;
+  color: var(--text-muted); display: flex; align-items: center; gap: 7px;
+}
+.wg-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 6px; font-size: 12px;
+  background: var(--surface-soft, rgba(60, 72, 88, .08));
+  color: var(--text-muted);
+}
+
+.wg-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.wg-empty { margin: 0; font-size: 13px; color: var(--text-muted); }
+.form-errors-inline { margin: 8px 0 0; font-size: 12.5px; color: #c0392b; }
+
+/* 今日进度环 */
+.wg-progress { flex-direction: row; align-items: center; gap: 14px; }
+.wg-ring {
+  --pct: 0;
+  width: 52px; height: 52px; border-radius: 50%; flex: none;
+  background: conic-gradient(var(--accent, #2f6fed) calc(var(--pct) * 1%), var(--surface-soft, rgba(60, 72, 88, .1)) 0);
+  display: grid; place-items: center; position: relative;
+}
+.wg-ring::before {
+  content: ''; position: absolute; inset: 5px; border-radius: 50%;
+  background: var(--surface, #fff);
+}
+.wg-ring span {
+  position: relative; font-size: 12.5px; font-weight: 650;
+  font-variant-numeric: tabular-nums; color: var(--text, inherit);
+}
+.wg-progress-info { display: flex; flex-direction: column; gap: 2px; }
+.wg-progress-info b { font-size: 19px; font-variant-numeric: tabular-nums; letter-spacing: .2px; }
+.wg-progress-info span { font-size: 12px; color: var(--text-muted); }
+
+/* 本周目标 */
+.wg-check-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; max-height: 132px; overflow: auto; }
+.wg-check-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.5; }
+.wg-check {
+  flex: none; width: 17px; height: 17px; margin-top: 1px; padding: 0;
+  border: 1.5px solid var(--border, rgba(60, 72, 88, .3)); border-radius: 5px;
+  background: transparent; color: #fff; font-size: 11px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+.wg-check:hover { border-color: var(--accent, #2f6fed); }
+.wg-check-on { background: var(--accent, #2f6fed); border-color: var(--accent, #2f6fed); }
+.wg-check:disabled { opacity: .55; cursor: default; }
+.wg-check-name { word-break: break-word; }
+.wg-check-done .wg-check-name { color: var(--text-muted); text-decoration: line-through; text-decoration-color: rgba(60, 72, 88, .35); }
+
+/* 快速添加 */
+.wg-quickadd { display: flex; gap: 8px; align-items: center; }
+.wg-quickadd input {
+  flex: 1; min-width: 0; height: 34px; padding: 0 10px; font-size: 13px;
+  border: 1px solid var(--border, rgba(60, 72, 88, .18)); border-radius: 9px;
+  background: var(--surface-soft, rgba(60, 72, 88, .04)); color: inherit; outline: none;
+  transition: border-color .12s ease, background .12s ease;
+}
+.wg-quickadd input:focus { border-color: var(--accent, #2f6fed); background: var(--surface, #fff); }
+.btn-small { height: 34px; padding: 0 13px; font-size: 13px; border-radius: 9px; white-space: nowrap; }
+
+/* 连续达标 */
+.wg-streak-top { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
+.wg-streak-num { font-size: 26px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wg-streak-top span { font-size: 12.5px; color: var(--text-muted); }
+.wg-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.wg-bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wg-bar-track {
+  width: 100%; max-width: 18px; height: 40px; border-radius: 5px;
+  background: var(--surface-soft, rgba(60, 72, 88, .08));
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.wg-bar-fill {
+  width: 100%; min-height: 2px; border-radius: 5px 5px 3px 3px;
+  background: var(--accent, #2f6fed); opacity: .75;
+  transition: height .25s ease;
+}
+.wg-bar-full .wg-bar-fill { opacity: 1; }
+.wg-bar-col span { font-size: 10.5px; color: var(--text-muted); line-height: 1; }
+
+/* 专注计时 */
+.wg-focus { align-items: center; text-align: center; gap: 8px; }
+.wg-focus-time { font-size: 30px; font-weight: 650; letter-spacing: 1px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.wg-focus-actions { display: flex; gap: 8px; justify-content: center; }
+.wg-focus-note { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+
+/* 时段剩余 */
+.wg-block-name { font-size: 14.5px; font-weight: 600; line-height: 1.4; margin-bottom: 4px; word-break: break-word; }
+.wg-block-time { font-size: 12.5px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.wg-block-time b { color: var(--text, inherit); font-weight: 600; }
+.wg-block-next { margin: 8px 0 0; font-size: 12px; color: var(--text-muted); }
+
+/* 管理弹窗 */
+.widgets-modal { max-width: 440px; }
+.wg-pick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wg-pick {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 11px; cursor: pointer; text-align: left;
+  border: 1px solid var(--border, rgba(60, 72, 88, .14));
+  background: var(--surface, #fff); color: inherit; font-size: 14px;
+  transition: border-color .12s ease, background .12s ease;
+}
+.wg-pick:hover { border-color: var(--accent, #2f6fed); }
+.wg-pick-on { border-color: var(--accent, #2f6fed); background: color-mix(in srgb, var(--accent, #2f6fed) 7%, transparent); }
+.wg-pick-name { flex: 1; font-weight: 550; }
+.wg-pick-state { font-size: 12px; color: var(--text-muted); }
+.wg-pick-on .wg-pick-state { color: var(--accent, #2f6fed); font-weight: 600; }
+.wg-pick:disabled { opacity: .6; cursor: default; }
+
+/* 首次引导里的小标签与自定义行 */
+.chip-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.pick-chip {
+  padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13.5px;
+  border: 1px solid var(--border, rgba(60, 72, 88, .18));
+  background: var(--surface, #fff); color: inherit;
+  transition: border-color .12s ease, background .12s ease, color .12s ease;
+}
+.pick-chip:hover { border-color: var(--accent, #2f6fed); }
+.pick-chip-on {
+  border-color: var(--accent, #2f6fed);
+  background: var(--accent, #2f6fed); color: #fff;
+}
+.custom-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.custom-row input {
+  flex: 1; min-width: 0; height: 38px; padding: 0 12px; font-size: 14px;
+  border: 1px solid var(--border, rgba(60, 72, 88, .18)); border-radius: 10px;
+  background: var(--surface, #fff); color: inherit; outline: none;
+}
+.custom-row input:focus { border-color: var(--accent, #2f6fed); }
+.onboard-first .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.onboard-more { margin-top: 6px; font-size: 12.5px; }
+
+@media (max-width: 640px) {
+  .wg-grid { grid-template-columns: 1fr 1fr; }
+  .wg-card { padding: 12px 13px; min-height: 96px; }
+  .wg-progress { gap: 10px; }
+  .wg-ring { width: 44px; height: 44px; }
+  .onboard-first .field-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .wg-grid { grid-template-columns: 1fr; }
+}

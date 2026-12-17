@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { t, label, weekdayName, monthName, getLang, setLang, useLang } from './i18n.js';
-import { fetchProfile, fetchNow, fetchGoals, fetchCheck, fetchGoal, createGoal, updateGoal, deleteGoal, logout, saveSettings, saveModules } from './api.js';
+import { fetchProfile, fetchNow, fetchGoals, fetchCheck, fetchGoal, createGoal, updateGoal, deleteGoal, logout, saveSettings, saveModules, fetchInsights, importDemo } from './api.js';
+import { WidgetsGrid, WidgetsModal } from './widgets.jsx';
 
 // ============================================================
 // PDCA Core · 前端
@@ -165,6 +166,14 @@ function Onboarding({ profile, onCreate }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
+  // 第二步：直接在这里建第一条目标（不用再弹窗），也可以一键导入示例
+  const dims = profile?.dimensions ?? [];
+  const [goalName, setGoalName] = useState('');
+  const [goalDim, setGoalDim] = useState(dims[dims.length - 1] ?? '');
+  const [goalMod, setGoalMod] = useState(profile?.modules?.[0]?.name ?? '');
+  const [firstBusy, setFirstBusy] = useState(false);
+  const [firstErr, setFirstErr] = useState('');
+
   const PRESETS = ['工作', '学习', '健康', '家庭', '兴趣', '财务'];
 
   const save = async (modules) => {
@@ -180,6 +189,40 @@ function Onboarding({ profile, onCreate }) {
     window.dispatchEvent(new Event('pdca:changes'));
     setBusy(false);
     setStep('goal');
+  };
+
+  const createFirst = async (e) => {
+    e.preventDefault();
+    const raw = goalName.trim();
+    if (!raw) return;
+    setFirstBusy(true); setFirstErr('');
+    const prefix = prefixFor(goalDim, null);
+    const name = prefix && !raw.startsWith(prefix) ? prefix + raw : raw;
+    const mod = profile?.modules?.find((m) => m.name === goalMod) ?? profile?.modules?.[0];
+    const sub = mod?.subLines?.[0] ?? '';
+    try {
+      await createGoal({
+        name: sub && !name.includes(sub) ? `${name} ${sub}` : name,
+        dimension: goalDim,
+        priority: 'P1',
+        module: mod?.name ?? null
+      });
+      window.dispatchEvent(new Event('pdca:changes'));
+    } catch (e2) {
+      const list = e2.errors?.length ? e2.errors : [e2.message];
+      setFirstErr(list.join('；'));
+      setFirstBusy(false);
+    }
+  };
+
+  const loadDemo = async () => {
+    setFirstBusy(true); setFirstErr('');
+    try {
+      await importDemo();
+      window.dispatchEvent(new Event('pdca:changes'));
+    } catch (e2) {
+      setFirstErr(e2.message || t('没保存成功，再试一次'));
+    } finally { setFirstBusy(false); }
   };
 
   const toggle = (name) => setPicked((p) => (p.includes(name) ? p.filter((x) => x !== name) : (p.length >= 8 ? p : [...p, name])));
@@ -241,15 +284,47 @@ function Onboarding({ profile, onCreate }) {
       ) : (
         <>
           <h2 className="onboard-title">{t('建第一个目标')}</h2>
-          <p className="onboard-lead">
-            {profile?.singleModule
-              ? t('写一句你要做成的事，选个时间范围就行。')
-              : t('写一句你要做成的事，选个类别和时间范围。')}
-          </p>
-          <div className="onboard-cta">
-            <button className="btn-primary" onClick={onCreate}>{t('建第一个目标')}</button>
-          </div>
+          <p className="onboard-lead">{t('写一句你要做成的事，选个时间范围，直接创建。')}</p>
+          <form className="onboard-first" onSubmit={createFirst}>
+            <label className="field">
+              <span>{t('要做成什么')}</span>
+              <input
+                value={goalName}
+                onChange={(e) => setGoalName(e.target.value)}
+                placeholder={t('例如：把报价单发给客户并确认')}
+                maxLength={80}
+                required
+                autoFocus
+              />
+            </label>
+            <div className="field-row">
+              <label className="field">
+                <span>{t('时间范围')}</span>
+                <select value={goalDim} onChange={(e) => setGoalDim(e.target.value)}>
+                  {dims.map((d) => <option key={d} value={d}>{label(d)}</option>)}
+                </select>
+              </label>
+              {profile?.modules?.length > 1 ? (
+                <label className="field">
+                  <span>{t('类别')}</span>
+                  <select value={goalMod} onChange={(e) => setGoalMod(e.target.value)}>
+                    {profile.modules.map((m) => <option key={m.name} value={m.name}>{label(m.name)}</option>)}
+                  </select>
+                </label>
+              ) : null}
+            </div>
+            {firstErr ? <p className="form-errors-inline">{firstErr}</p> : null}
+            <div className="onboard-cta">
+              <button type="submit" className="btn-primary" disabled={firstBusy || !goalName.trim()}>
+                {firstBusy ? t('保存中…') : t('创建')}
+              </button>
+              <button type="button" className="btn-ghost" disabled={firstBusy} onClick={loadDemo}>
+                {t('先导入示例看看')}
+              </button>
+            </div>
+          </form>
           <p className="onboard-foot">{t('建完之后，它会出现在「今天」的清单里。')}</p>
+          <button type="button" className="link-btn onboard-more" onClick={onCreate}>{t('更多选项…')}</button>
         </>
       )}
     </section>
@@ -258,6 +333,8 @@ function Onboarding({ profile, onCreate }) {
 
 function NowPage({ profile, onOpen, onCreate }) {
   const now = usePeriodic(fetchNow);
+  const insights = usePeriodic(fetchInsights, 120_000);
+  const [showWidgets, setShowWidgets] = useState(false);
   if (now.error) return <div className="card error-card">{t('加载失败：')}{now.error}</div>;
   if (!now.data) return <div className="card loading-card">{t('加载中…')}</div>;
 
@@ -268,11 +345,17 @@ function NowPage({ profile, onOpen, onCreate }) {
     return <Onboarding profile={profile} onCreate={onCreate} />;
   }
 
+  const enabled = profile.plugins ?? [];
+
   return (
     <>
       <NowSlot now={now.data} />
 
-
+      <div className="wg-bar">
+        <span className="wg-bar-title">{t('小组件')}</span>
+        <button type="button" className="link-btn" onClick={() => setShowWidgets(true)}>{t('管理小组件')}</button>
+      </div>
+      <WidgetsGrid enabled={enabled} profile={profile} now={now.data} insights={insights.data ?? { days: [] }} />
 
       {!sleeping ? (
         <section className="card">
@@ -315,6 +398,7 @@ function NowPage({ profile, onOpen, onCreate }) {
         </details>
       ) : null}
 
+      {showWidgets ? <WidgetsModal profile={profile} onClose={() => setShowWidgets(false)} /> : null}
     </>
   );
 }

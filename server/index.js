@@ -14,6 +14,8 @@ import { userModules, setUserModules, SINGLE_MODULE } from './usermodules.js';
 import { buildCheckPayload } from './check.js';
 import { validateCreate, validateUpdate, appendChangeLog, splitParentIds } from './validate.js';
 import { langOf, tr } from './i18n.js';
+import { PLUGIN_IDS, enabledPlugins, setEnabledPlugins } from './plugins.js';
+import { buildInsights } from './insights.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.join(__dirname, '..', 'client', 'dist');
@@ -161,6 +163,8 @@ app.get('/api/profile', async (req) => {
   timeBlockChoice: tb.choice,
   moduleChoice: um.custom ? (um.single ? 'single' : 'custom') : 'default',
   singleModule: um.single,
+  plugins: enabledPlugins(req.db),
+  pluginCatalog: PLUGIN_IDS,
   brand: BRAND,
   modules: um.modules,
   pillars: PROFILE.pillars ?? [],
@@ -175,7 +179,7 @@ app.get('/api/profile', async (req) => {
 // 用户偏好：时间分块开/关（存 meta.time_blocks，跟库走）
 app.get('/api/settings', async (req) => {
   const tb = timeBlocksSetting(req.db);
-  return { timeBlocks: tb.on, timeBlockChoice: tb.choice };
+  return { timeBlocks: tb.on, timeBlockChoice: tb.choice, plugins: enabledPlugins(req.db) };
 });
 
 // 首次上手：用户自己决定要不要分模块。modules: [] = 单清单（不划分）
@@ -200,13 +204,25 @@ app.post('/api/setup', async (req, reply) => {
 });
 
 app.post('/api/settings', async (req, reply) => {
-  const v = req.body?.timeBlocks;
-  if (typeof v !== 'boolean') {
+  const body = req.body ?? {};
+  const hasTimeBlocks = body.timeBlocks !== undefined;
+  const hasPlugins = body.plugins !== undefined;
+  if (!hasTimeBlocks && !hasPlugins) {
+    return reply.code(400).send({ error: tr(langOf(req), '没有可更新的设置', 'No settings to update') });
+  }
+  if (hasTimeBlocks && typeof body.timeBlocks !== 'boolean') {
     return reply.code(400).send({ error: tr(langOf(req), 'timeBlocks 必须是 true / false', 'timeBlocks must be true or false') });
   }
-  setMeta(req.db, 'time_blocks', v ? 'on' : 'off');
-  return { ok: true, timeBlocks: v };
+  if (hasPlugins && !Array.isArray(body.plugins)) {
+    return reply.code(400).send({ error: tr(langOf(req), 'plugins 必须是数组', 'plugins must be an array') });
+  }
+  if (hasTimeBlocks) setMeta(req.db, 'time_blocks', body.timeBlocks ? 'on' : 'off');
+  if (hasPlugins) setEnabledPlugins(req.db, body.plugins);
+  return { ok: true, timeBlocks: timeBlocksSetting(req.db).on, plugins: enabledPlugins(req.db) };
 });
+
+// 小组件用的洞察：最近 7 天日目标完成度 + 连续达标
+app.get('/api/insights', async (req) => buildInsights(req.db, new Date()));
 
 app.get('/api/now', async (req) => buildNowPayload(req.db, new Date(), { awake: req.query.awake === 'true', lang: langOf(req) }));
 

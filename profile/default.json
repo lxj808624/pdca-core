@@ -204,5 +204,11 @@
         "window": 120
       }
     ]
-  }
+  },
+  "plugins": [
+    "today-progress",
+    "week-goals",
+    "quick-add",
+    "streak"
+  ]
 }
